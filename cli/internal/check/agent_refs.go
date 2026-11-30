@@ -42,7 +42,9 @@ func ruleAgentRefs(root string) []Finding {
 			slash := strings.LastIndex(target, "/")
 			if slash < 0 || strings.IndexFunc(target, unicode.IsSpace) >= 0 ||
 				strings.ContainsAny(target, "<>*${}") || strings.Contains(target, "://") ||
-				strings.HasPrefix(target, "~") || strings.HasPrefix(target, "-") {
+				strings.HasPrefix(target, "~") || strings.HasPrefix(target, "-") ||
+				// A git ref namespace (`refs/heads/`) is not a path; mint's AGENTS.md names two.
+				strings.HasPrefix(target, "refs/") {
 				continue
 			}
 			if !strings.HasSuffix(target, "/") && !strings.Contains(target[slash+1:], ".") {

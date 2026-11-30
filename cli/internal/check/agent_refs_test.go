@@ -63,6 +63,8 @@ func TestAgentReferenceCandidates(t *testing.T) {
 		{"~/docs/file.md", false},
 		{"~person/docs/file.md", false},
 		{"--dir=docs/file.md", false},
+		{"refs/heads/", false},
+		{"refs/remotes/origin/main.x", false},
 	} {
 		t.Run(tt.ref, func(t *testing.T) {
 			write(t, root, "AGENTS.md", "Read `"+tt.ref+"`.\n")
