@@ -29,9 +29,21 @@ func TestRuleGoMod(t *testing.T) {
 	if got := ruleGoMod(root); len(got) != 0 {
 		t.Fatalf("pass: %v", got)
 	}
-	write(t, root, "cli/go.mod", "module demo\n\ngo 1.26\n\nrequire example.com/x v1.0.0\n")
-	if got := ruleGoMod(root); len(got) != 1 {
-		t.Fatalf("fail: %v", got)
+	for _, require := range []string{
+		"require example.com/x v1.0.0",
+		"require\texample.com/x v1.0.0",
+		"require (\n\texample.com/x v1.0.0\n)",
+		"require\t(\n\texample.com/x v1.0.0\n)",
+		"require(\n\texample.com/x v1.0.0\n)",
+	} {
+		write(t, root, "cli/go.mod", "module demo\n\ngo 1.26\n\n"+require+"\n")
+		if got := ruleGoMod(root); len(got) != 1 {
+			t.Fatalf("%q passed: %v", require, got)
+		}
+	}
+	write(t, root, "cli/go.mod", "module demo\n\ngo 1.26\n\n// required: nothing\n")
+	if got := ruleGoMod(root); len(got) != 0 {
+		t.Fatalf("a comment failed: %v", got)
 	}
 }
 

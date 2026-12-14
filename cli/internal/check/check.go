@@ -61,7 +61,7 @@ func ruleGoMod(root string) []Finding {
 		return []Finding{finding("cli/go.mod", "file is missing", "create a dependency-free Go module")}
 	}
 	for _, line := range strings.Split(string(b), "\n") {
-		if strings.HasPrefix(strings.TrimSpace(line), "require ") || strings.TrimSpace(line) == "require (" {
+		if f := strings.Fields(line); len(f) > 0 && (f[0] == "require" || strings.HasPrefix(f[0], "require(")) {
 			return []Finding{finding("cli/go.mod", "contains a require directive", "remove external dependencies")}
 		}
 	}
